@@ -61,6 +61,8 @@ npm run dev:client     # http://localhost:5173
 
 Change the admin password before any real use. Students can be added, deactivated and have passwords reset from **Admin → Settings**.
 
+To add many students at once, use **Admin → Settings → Import CSV**. Include the header row `admissionNo,name,section,password,walletBalance,dues`; use the section names configured in Settings. Wallet and dues can be `0`. Passwords must be at least 6 characters and are stored as hashes. Existing admission numbers and invalid rows are skipped and listed in the import report; imported non-zero balances are recorded as opening transactions.
+
 ## The two open questions: how I resolved them
 
 1. **What does the ₹150 limit apply to?** Outstanding **dues**: `dues + new order total ≤ limit`. Not per order, not per month. Your React prototype (`getStudentSpent` vs `ORDER_CAP_LIMIT`) works the same way.

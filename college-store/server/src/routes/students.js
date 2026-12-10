@@ -1,17 +1,27 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
+import multer from 'multer';
 import { z } from 'zod';
 import { Student } from '../models/Student.js';
 import { Transaction } from '../models/Transaction.js';
 import { AppError, asyncHandler, round2 } from '../lib/errors.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { getSettings } from '../lib/settings.js';
+import { parseStudentCsv, skipDuplicateStudents } from '../lib/student-import.js';
 import { emitStudent } from '../lib/socket.js';
 
 const router = Router();
 router.use(requireAdmin);
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const csvUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) =>
+    file.originalname.toLowerCase().endsWith('.csv')
+      ? cb(null, true)
+      : cb(new AppError(400, 'Upload a .csv file', 'BAD_FILE'))
+});
 
 // GET /students/search?q=  (admission number or name)
 router.get(
@@ -63,6 +73,62 @@ router.post(
       passwordHash: await bcrypt.hash(body.password, 10)
     });
     res.status(201).json(student);
+  })
+);
+
+router.post(
+  '/import',
+  csvUpload.single('file'),
+  asyncHandler(async (req, res) => {
+    if (!req.file) throw new AppError(400, 'Choose a CSV file to import', 'MISSING_FILE');
+
+    const settings = await getSettings();
+    const { candidates, issues } = parseStudentCsv(req.file.buffer, settings.sections);
+    const existingAdmissionNumbers = await Student.distinct('admissionNo', {
+      admissionNo: { $in: candidates.map(({ student }) => student.admissionNo) }
+    });
+    const { accepted, issues: duplicateIssues } = skipDuplicateStudents(candidates, existingAdmissionNumbers);
+    issues.push(...duplicateIssues);
+
+    const documents = [];
+    for (const { student } of accepted) {
+      documents.push({
+        admissionNo: student.admissionNo,
+        name: student.name,
+        section: student.section,
+        passwordHash: await bcrypt.hash(student.password, 10),
+        walletBalance: student.walletBalance,
+        dues: student.dues
+      });
+    }
+
+    const imported = documents.length ? await Student.insertMany(documents) : [];
+    const transactions = imported.flatMap((student) => [
+      ...(student.walletBalance > 0
+        ? [{
+            student: student._id,
+            type: 'topup',
+            target: 'wallet',
+            amount: student.walletBalance,
+            balanceAfter: student.walletBalance,
+            note: 'Opening wallet balance imported from CSV'
+          }]
+        : []),
+      ...(student.dues > 0
+        ? [{
+            student: student._id,
+            type: 'adjust',
+            target: 'dues',
+            amount: student.dues,
+            balanceAfter: student.dues,
+            note: 'Opening dues imported from CSV'
+          }]
+        : [])
+    ]);
+    if (transactions.length) await Transaction.insertMany(transactions);
+    imported.forEach((student) => emitStudent(student._id, 'student:update', student));
+
+    res.status(201).json({ imported: imported.length, skipped: issues.length, issues });
   })
 );
 
