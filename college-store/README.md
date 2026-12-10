@@ -59,7 +59,7 @@ npm run dev:client     # http://localhost:5173
 | Admin | `admin` | `admin123` (or `ADMIN_PASSWORD` in `.env`) |
 | Students | `ADM1001` … `ADM1020` | `pass1001` … `pass1020` |
 
-Change the admin password before any real use. Students can be added, deactivated and have passwords reset from **Admin → Settings**.
+Change the admin password before any real use. Students can be added, deactivated and have passwords reset from **Admin → Settings**; students can change their own password from the navigation bar. Admins can set a student's wallet balance and dues in **Admin → Wallets**, with each balance change recorded in the transaction log.
 
 To add many students at once, use **Admin → Settings → Import CSV**. Include the header row `admissionNo,name,section,password,walletBalance,dues`; use the section names configured in Settings. Wallet and dues can be `0`. Passwords must be at least 6 characters and are stored as hashes. Existing admission numbers and invalid rows are skipped and listed in the import report; imported non-zero balances are recorded as opening transactions.
 

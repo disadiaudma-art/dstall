@@ -7,6 +7,7 @@ import { Transaction } from '../models/Transaction.js';
 import { AppError, asyncHandler, round2 } from '../lib/errors.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { getSettings } from '../lib/settings.js';
+import { calculateBalanceChanges, createBalanceTransactions } from '../lib/student-balances.js';
 import { parseStudentCsv, skipDuplicateStudents } from '../lib/student-import.js';
 import { emitStudent } from '../lib/socket.js';
 
@@ -155,6 +156,36 @@ router.patch(
     const student = await Student.findByIdAndUpdate(req.params.id, body, { new: true });
     if (!student) throw new AppError(404, 'Student not found', 'NOT_FOUND');
     res.json(student);
+  })
+);
+
+router.patch(
+  '/:id/balances',
+  asyncHandler(async (req, res) => {
+    const body = z
+      .object({
+        walletBalance: z.coerce.number().finite().min(0).max(100000).optional(),
+        dues: z.coerce.number().finite().min(0).max(100000).optional()
+      })
+      .refine((value) => value.walletBalance !== undefined || value.dues !== undefined, 'Set at least one balance')
+      .parse(req.body);
+
+    const current = await Student.findById(req.params.id);
+    if (!current) throw new AppError(404, 'Student not found', 'NOT_FOUND');
+
+    const balances = calculateBalanceChanges(current, body);
+    if (!balances.walletChange && !balances.duesChange) return res.json({ student: current, transactions: [] });
+
+    const student = await Student.findOneAndUpdate(
+      { _id: current._id, walletBalance: current.walletBalance, dues: current.dues },
+      { $set: { walletBalance: balances.walletBalance, dues: balances.dues } },
+      { new: true, runValidators: true }
+    );
+    if (!student) throw new AppError(409, 'Balances changed while you were editing. Refresh and try again.', 'BALANCE_CONFLICT');
+
+    const transactions = await Transaction.insertMany(createBalanceTransactions(student, balances));
+    emitStudent(student._id, 'student:update', student);
+    res.json({ student, transactions });
   })
 );
 
