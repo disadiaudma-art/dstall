@@ -1,6 +1,6 @@
 const ORIGIN = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/$/, '');
 export const API_BASE = `${ORIGIN}/api`;
-export const SOCKET_ORIGIN = ORIGIN || undefined;
+export const SOCKET_ORIGIN = (import.meta.env.VITE_SOCKET_ORIGIN || ORIGIN).replace(/\/$/, '') || undefined;
 
 export class ApiError extends Error {
   constructor(status, body) {
