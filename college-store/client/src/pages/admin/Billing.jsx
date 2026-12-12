@@ -5,8 +5,59 @@ import { useUI } from '../../store/ui.js';
 import { CountUp, Money, Stamp } from '../../components/ui.jsx';
 import { LIMIT_MESSAGE, overLimit } from '../../lib/format.js';
 import { StockBadge } from '../../components/ProductCard.jsx';
+import BulkCalculator from './BulkCalculator.jsx';
+import BulkTyping from './BulkTyping.jsx';
+
+const MODES = [
+  { id: 'single', label: 'Counter bill', hint: 'One student, tap items' },
+  { id: 'calc', label: 'Bulk · Calculator', hint: 'Key in amounts, submit a batch' },
+  { id: 'typing', label: 'Bulk · Typing', hint: 'Type or paste one bill per line' }
+];
 
 export default function Billing() {
+  const [mode, setMode] = useState(() => {
+    try { return sessionStorage.getItem('billingMode') || 'single'; } catch { return 'single'; }
+  });
+  const pick = (m) => {
+    setMode(m);
+    try { sessionStorage.setItem('billingMode', m); } catch { /* storage unavailable: fine */ }
+  };
+  return (
+    <div>
+      <div role="tablist" aria-label="Billing mode" className="no-scrollbar mb-6 flex gap-2 overflow-x-auto">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            role="tab"
+            aria-selected={mode === m.id}
+            onClick={() => pick(m.id)}
+            className={`shrink-0 rounded-2xl border px-4 py-2.5 text-left transition ${mode === m.id ? 'border-ink bg-ink text-paper' : 'border-ink/15 bg-white hover:border-ink/40'}`}
+          >
+            <div className="text-sm font-bold">{m.label}</div>
+            <div className={`text-[11px] ${mode === m.id ? 'text-paper/65' : 'text-ink/50'}`}>{m.hint}</div>
+          </button>
+        ))}
+      </div>
+      {mode === 'single' && <CounterBill />}
+      {mode === 'calc' && (
+        <section aria-labelledby="bc-h">
+          <h2 id="bc-h" className="font-display text-3xl font-black">Bulk billing · Calculator</h2>
+          <p className="mb-5 text-sm text-ink/60">Work out each student’s amount on the keypad, add it to the batch, then submit everything at once.</p>
+          <BulkCalculator />
+        </section>
+      )}
+      {mode === 'typing' && (
+        <section aria-labelledby="bt-h">
+          <h2 id="bt-h" className="font-display text-3xl font-black">Bulk billing · Typing</h2>
+          <p className="mb-5 text-sm text-ink/60">Type or paste one bill per line. Each line is checked live before you submit.</p>
+          <BulkTyping />
+        </section>
+      )}
+    </div>
+  );
+}
+
+function CounterBill() {
   const { products, settings } = useShop();
   const toast = useUI((s) => s.toast);
   const showLimit = useUI((s) => s.showLimit);

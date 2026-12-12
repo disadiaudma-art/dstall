@@ -2,7 +2,9 @@ import mongoose from 'mongoose';
 
 const itemSchema = new mongoose.Schema(
   {
-    product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+    // null for amount-only (calculator) bills, which don't touch stock
+    product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', default: null },
+    custom: { type: Boolean, default: false },
     name: { type: String, required: true },
     price: { type: Number, required: true, min: 0 },
     qty: { type: Number, required: true, min: 1 }

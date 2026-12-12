@@ -101,6 +101,7 @@ export async function settleOrder(order, { decidedBy } = {}) {
   };
 
   for (const line of order.items) {
+    if (line.custom || !line.product) continue; // amount-only line: no stock to move
     const res = await Product.updateOne(
       { _id: line.product, isActive: true, stock: { $gte: line.qty } },
       { $inc: { stock: -line.qty } }
@@ -159,7 +160,7 @@ export async function settleOrder(order, { decidedBy } = {}) {
 }
 
 async function afterSettle(order, student, settings) {
-  const products = await Product.find({ _id: { $in: order.items.map((i) => i.product) } });
+  const products = await Product.find({ _id: { $in: order.items.filter((i) => i.product).map((i) => i.product) } });
   emitAll(
     'stock:update',
     products.map((p) => ({ _id: p._id, stock: p.stock }))
@@ -206,12 +207,22 @@ export async function rejectOrder(orderId, reason = '') {
 }
 
 /** Counter sale: admin bills a student directly; accepted immediately, same rules as online. */
-export async function createCounterBill(studentId, rawItems, adminName) {
+export async function createCounterBill(studentId, rawItems, adminName, opts = {}) {
   const settings = await getSettings();
   const student = await Student.findById(studentId);
   if (!student) throw new AppError(404, 'Student not found', 'NOT_FOUND');
   if (!student.isActive) throw new AppError(403, 'Student account is deactivated', 'INACTIVE');
-  const { lines, total } = await buildLines(rawItems);
+
+  let lines;
+  let total;
+  if (opts.amount !== undefined) {
+    // Calculator bill: a single amount-only line. Counts toward dues/wallet and the limit, but moves no stock.
+    total = round2(opts.amount);
+    if (!(total > 0) || total > 10000) throw new AppError(400, 'Amount must be between 0 and 10000', 'BAD_AMOUNT');
+    lines = [{ product: null, custom: true, name: (opts.note || 'Quick sale').slice(0, 80), price: total, qty: 1 }];
+  } else {
+    ({ lines, total } = await buildLines(rawItems));
+  }
   if (total <= 0) throw new AppError(400, 'Bill is empty', 'EMPTY');
   if (!limitCheck(student, total, settings).ok) throw limitError(student, total, settings);
 
