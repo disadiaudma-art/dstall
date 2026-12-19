@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { Student } from '../models/Student.js';
 import { Admin } from '../models/Admin.js';
+import { Transaction } from '../models/Transaction.js';
 import { AppError, asyncHandler } from '../lib/errors.js';
 import { clearAuthCookie, requireAuth, setAuthCookie, signToken } from '../middleware/auth.js';
 
@@ -66,6 +67,16 @@ router.get(
       return res.json({ role: 'admin', user: { _id: req.user._id, username: req.user.username, name: req.user.name } });
     }
     res.json({ role: 'student', user: req.user });
+  })
+);
+
+router.get(
+  '/transactions',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    if (req.role !== 'student') throw new AppError(403, 'Students only', 'FORBIDDEN');
+    const list = await Transaction.find({ student: req.user._id }).sort({ createdAt: -1 }).limit(200).lean();
+    res.json({ transactions: list });
   })
 );
 

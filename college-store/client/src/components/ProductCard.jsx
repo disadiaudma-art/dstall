@@ -81,7 +81,7 @@ export function ProductCard({ product }) {
   const out = product.stock <= 0;
 
   const onAdd = () => {
-    if (!role) return navigate('/login', { state: { from: '/student', reason: 'order' } });
+    if (!role) return navigate('/login', { state: { from: '/student/order', reason: 'order' } });
     if (role === 'admin') return toast('Use the Billing tab to make counter sales.', 'info');
     if (!storeOpen) return toast('The store is closed right now.', 'warn');
     if (!add(product._id, product.stock)) return toast(`Only ${product.stock} of ${product.name} available.`, 'warn');
@@ -111,7 +111,7 @@ export function ProductCard({ product }) {
           <StockBadge product={product} />
           <div className="mt-auto pt-2">
             {qty > 0 && role === 'student' ? (
-              <div className="flex items-center justify-between rounded-full bg-ink px-2 py-1 text-paper">
+              <div className="flex items-center justify-between rounded-full bg-coral px-2 py-1 text-paper">
                 <button className="h-9 w-9 rounded-full text-xl hover:bg-white/15" onClick={() => remove(product._id)} aria-label={`Remove one ${product.name}`}>−</button>
                 <span className="font-mono text-base font-medium" aria-live="polite">{qty}</span>
                 <button className="h-9 w-9 rounded-full text-xl hover:bg-white/15 disabled:opacity-30" onClick={onAdd} disabled={qty >= product.stock} aria-label={`Add one ${product.name}`}>+</button>

@@ -22,9 +22,9 @@ export default function Home() {
 
   // Guests are sent to login when they press Order; students go straight to ordering.
   const onOrder = () => {
-    if (role === 'student') return navigate('/student');
+    if (role === 'student') return navigate('/student/order');
     if (role === 'admin') return navigate('/admin/billing');
-    navigate('/login', { state: { from: '/student', reason: 'order' } });
+    navigate('/login', { state: { from: '/student/order', reason: 'order' } });
   };
 
   const onLogout = async () => {
@@ -38,8 +38,8 @@ export default function Home() {
   return (
     <main className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 py-10">
       {/* soft colour wash that echoes the logo: red and yellow */}
-      <div aria-hidden className="pointer-events-none absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#e8212a]/15 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-40 -right-32 h-[30rem] w-[30rem] rounded-full bg-[#ffd21f]/30 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -left-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-coral/15 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-40 -right-32 h-[30rem] w-[30rem] rounded-full bg-sun/40 blur-3xl" />
 
       <motion.img
         src={logoUrl ? imgSrc(logoUrl) : '/logo.png'}
@@ -47,18 +47,18 @@ export default function Home() {
         width="640"
         height="640"
         draggable="false"
-        className="relative h-auto w-[min(62vw,280px)] drop-shadow-[0_18px_28px_rgba(180,20,25,0.28)] sm:w-[300px]"
+        className="relative h-auto w-[min(62vw,280px)] drop-shadow-[0_18px_28px_rgba(181,15,24,0.28)] sm:w-[300px]"
         initial={reduced ? false : { opacity: 0, scale: 0.8, rotate: -4 }}
         animate={reduced ? undefined : { opacity: 1, scale: 1, rotate: 0, y: [0, -8, 0] }}
         transition={reduced ? undefined : { opacity: { duration: 0.6 }, scale: { type: 'spring', stiffness: 160, damping: 14 }, rotate: { duration: 0.6 }, y: { delay: 0.9, duration: 4, repeat: Infinity, ease: 'easeInOut' } }}
       />
 
-      <motion.h1 {...rise(0.25)} className="relative mt-6 font-display text-5xl font-black tracking-tight text-[#b3141c] sm:text-6xl">
+      <motion.h1 {...rise(0.25)} className="relative mt-6 font-display text-5xl font-black tracking-tight text-brick sm:text-6xl">
         D STALL
       </motion.h1>
 
       <motion.div {...rise(0.4)} className="relative mt-9 flex w-full max-w-sm flex-col gap-3 sm:max-w-md sm:flex-row">
-        <button onClick={onOrder} className="btn flex-1 !bg-[#e8212a] !py-4 text-lg !text-white shadow-lift hover:!bg-[#c4141c]">
+        <button onClick={onOrder} className="btn flex-1 btn-coral !py-4 text-lg shadow-lift">
           Order
         </button>
         {role ? (
@@ -66,7 +66,7 @@ export default function Home() {
             Log out
           </button>
         ) : (
-          <Link to="/login" className="btn btn-ink flex-1 !py-4 text-lg">
+          <Link to="/login" className="btn btn-sun flex-1 !py-4 text-lg shadow-card">
             Student login
           </Link>
         )}

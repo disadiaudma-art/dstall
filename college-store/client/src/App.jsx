@@ -9,7 +9,7 @@ import { BillDock } from './components/BillPanel.jsx';
 import { PageTransition, ProtectedRoute } from './components/Guards.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
-import StudentPortal from './pages/StudentPortal.jsx';
+import StudentLayout from './pages/student/StudentLayout.jsx';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
 
 function NotFound() {
@@ -51,10 +51,10 @@ export default function App() {
   return (
     <>
       <AnimatePresence mode="wait" initial={false}>
-        <Routes location={location} key={location.pathname.startsWith('/admin') ? '/admin' : location.pathname}>
+        <Routes location={location} key={location.pathname.startsWith('/admin') ? '/admin' : location.pathname.startsWith('/student') ? '/student' : location.pathname}>
           <Route path="/" element={<PageTransition><Home /></PageTransition>} />
           <Route path="/login" element={<PageTransition><Login /></PageTransition>} />
-          <Route path="/student" element={<ProtectedRoute role="student"><PageTransition><StudentPortal /></PageTransition></ProtectedRoute>} />
+          <Route path="/student/*" element={<ProtectedRoute role="student"><PageTransition><StudentLayout /></PageTransition></ProtectedRoute>} />
           <Route path="/admin/*" element={<ProtectedRoute role="admin"><PageTransition><AdminLayout /></PageTransition></ProtectedRoute>} />
           <Route path="*" element={<NotFound />} />
         </Routes>

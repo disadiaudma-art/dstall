@@ -160,7 +160,7 @@ export function BillDock() {
   const setOpen = useCart((s) => s.setOpen);
   const role = useAuth((s) => s.role);
   const { total, count } = cartLines(items, products);
-  const onPortal = useLocation().pathname.startsWith('/student');
+  const onPortal = useLocation().pathname === '/student/order';
   if (role !== 'student') return null;
 
   return (
@@ -174,11 +174,11 @@ export function BillDock() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
             onClick={() => setOpen(true)}
-            className={`fixed bottom-4 right-4 z-50 flex items-center gap-3 rounded-full bg-ink px-5 py-3.5 text-paper shadow-lift ${onPortal ? 'lg:hidden' : ''}`}
+            className={`fixed bottom-20 right-4 z-50 md:bottom-4 flex items-center gap-3 rounded-full bg-coral px-5 py-3.5 text-paper shadow-lift ${onPortal ? 'lg:hidden' : ''}`}
             style={{ paddingBottom: 'calc(0.875rem + env(safe-area-inset-bottom))' }}
             aria-label="Open your bill"
           >
-            <span className="relative text-xl">🧾<span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1 font-mono text-[11px] font-bold">{count}</span></span>
+            <span className="relative text-xl">🧾<span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-sun px-1 font-mono text-ink text-[11px] font-bold">{count}</span></span>
             <CountUp value={total} className="font-mono text-base font-medium" />
           </motion.button>
         )}
