@@ -6,6 +6,7 @@ export default {
       colors: {
         paper: '#FAF8F5',
         cream: '#F2EDE4',
+        sun: '#FFD21F',
         ink: '#2D3A3A',
         coral: '#E07A5F',
         pine: '#2F6F5E',
