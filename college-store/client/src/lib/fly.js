@@ -24,7 +24,7 @@ export function flyToBill(fromEl) {
     backgroundColor: '#fff',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
-    boxShadow: '0 12px 30px rgba(45,58,58,.35)'
+    boxShadow: '0 12px 30px rgba(58, 20, 22,.35)'
   });
   document.body.appendChild(clone);
 

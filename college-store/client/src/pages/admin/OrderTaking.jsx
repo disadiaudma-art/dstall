@@ -121,7 +121,7 @@ export default function OrderTaking() {
         </div>
         <div className="flex gap-1 rounded-full bg-cream p-1">
           {['pending', 'accepted', 'rejected'].map((v) => (
-            <button key={v} onClick={() => setView(v)} className={`rounded-full px-4 py-1.5 text-sm font-bold capitalize ${view === v ? 'bg-ink text-paper' : ''}`}>{v}{v === 'pending' && ` (${pending.length})`}</button>
+            <button key={v} onClick={() => setView(v)} className={`rounded-full px-4 py-1.5 text-sm font-bold capitalize ${view === v ? 'bg-coral text-white' : ''}`}>{v}{v === 'pending' && ` (${pending.length})`}</button>
           ))}
         </div>
       </div>

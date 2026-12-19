@@ -35,7 +35,7 @@ export function Navbar({ overHero = false }) {
     navigate('/');
   };
 
-  const link = ({ isActive }) => `rounded-full px-3.5 py-2 text-sm font-bold transition ${isActive ? 'bg-ink text-paper' : 'hover:bg-ink/8'}`;
+  const link = ({ isActive }) => `rounded-full px-3.5 py-2 text-sm font-bold transition ${isActive ? 'bg-coral text-white' : 'hover:bg-ink/8'}`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/80 backdrop-blur-md" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
@@ -54,7 +54,7 @@ export function Navbar({ overHero = false }) {
           {role ? (
             <button className="btn btn-ghost !px-4 !py-2" onClick={onLogout}>Log out</button>
           ) : (
-            <Link to="/login" className="btn btn-ink !px-4 !py-2">Student login</Link>
+            <Link to="/login" className="btn btn-sun !px-4 !py-2">Student login</Link>
           )}
         </nav>
       </div>

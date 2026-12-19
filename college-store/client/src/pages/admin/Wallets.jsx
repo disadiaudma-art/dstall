@@ -15,9 +15,6 @@ export default function Wallets() {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [walletBalance, setWalletBalance] = useState('');
-  const [dues, setDues] = useState('');
-  const [savingBalances, setSavingBalances] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -29,31 +26,8 @@ export default function Wallets() {
 
   const select = (s) => {
     setStudent(s);
-    setWalletBalance(String(s.walletBalance));
-    setDues(String(s.dues));
     setTx(null);
     api.get(`/students/${s._id}/transactions`).then(setTx).catch(() => setTx([]));
-  };
-
-  const saveBalances = async (e) => {
-    e.preventDefault();
-    setSavingBalances(true);
-    try {
-      const result = await api.patch(`/students/${student._id}/balances`, {
-        walletBalance: Number(walletBalance),
-        dues: Number(dues)
-      });
-      setStudent(result.student);
-      setWalletBalance(String(result.student.walletBalance));
-      setDues(String(result.student.dues));
-      setResults((rs) => rs.map((s) => (s._id === result.student._id ? result.student : s)));
-      setTx((current) => [...result.transactions, ...(current || [])]);
-      toast('Student balances updated', 'success');
-    } catch (e) {
-      toast(e.message, 'error');
-    } finally {
-      setSavingBalances(false);
-    }
   };
 
   const act = async (action) => {
@@ -63,8 +37,6 @@ export default function Wallets() {
     try {
       const r = await api.post(`/students/${student._id}/wallet`, { action, amount: amt, note: note || undefined });
       setStudent(r.student);
-      setWalletBalance(String(r.student.walletBalance));
-      setDues(String(r.student.dues));
       setResults((rs) => rs.map((s) => (s._id === r.student._id ? r.student : s)));
       setTx((t) => [r.transaction, ...(t || [])]);
       setAmount('');
@@ -88,7 +60,7 @@ export default function Wallets() {
           <ul className="mt-3 max-h-[60vh] space-y-1 overflow-y-auto">
             {results.map((s) => (
               <li key={s._id}>
-                <button onClick={() => select(s)} className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition ${student?._id === s._id ? 'bg-ink text-paper' : 'hover:bg-cream'}`}>
+                <button onClick={() => select(s)} className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition ${student?._id === s._id ? 'bg-coral text-white' : 'hover:bg-cream'}`}>
                   <span><b>{s.name}</b><br /><span className="text-xs opacity-60">{s.admissionNo} · {s.section}</span></span>
                   <span className="font-mono text-xs"><Money value={s.walletBalance} /></span>
                 </button>
@@ -104,20 +76,10 @@ export default function Wallets() {
           ) : (
             <div className="space-y-5">
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="card bg-pine p-4 text-white"><div className="font-mono text-xs uppercase tracking-widest text-white/70">Wallet</div><CountUp value={student.walletBalance} className="font-display text-3xl font-black" /></div>
+                <div className="card bg-sun p-4 text-ink"><div className="font-mono text-xs uppercase tracking-widest text-ink/60">Wallet</div><CountUp value={student.walletBalance} className="font-display text-3xl font-black" /></div>
                 <div className="card p-4"><div className="font-mono text-xs uppercase tracking-widest text-ink/55">Dues</div><CountUp value={student.dues} className="font-display text-3xl font-black text-brick" /></div>
                 <div className="card p-4"><div className="font-mono text-xs uppercase tracking-widest text-ink/55">Student</div><div className="truncate font-bold">{student.name}</div><div className="text-xs text-ink/55">{student.admissionNo} · {student.section}</div></div>
               </div>
-
-              <form className="card p-4" onSubmit={saveBalances}>
-                <h3 className="font-display text-xl font-black">Set balances</h3>
-                <p className="mt-1 text-xs text-ink/55">Enter the new total wallet balance and outstanding dues. Changes are recorded in the transaction log.</p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <div><label className="label" htmlFor="w-balance">Wallet balance ({settings.currencySymbol})</label><input id="w-balance" className="input" type="number" min="0" max="100000" step="0.01" value={walletBalance} onChange={(e) => setWalletBalance(e.target.value)} required /></div>
-                  <div><label className="label" htmlFor="w-dues">Outstanding dues ({settings.currencySymbol})</label><input id="w-dues" className="input" type="number" min="0" max="100000" step="0.01" value={dues} onChange={(e) => setDues(e.target.value)} required /></div>
-                </div>
-                <button className="btn btn-coral mt-3" disabled={savingBalances}>{savingBalances ? 'Saving…' : 'Save balances'}</button>
-              </form>
 
               <div className="card p-4">
                 <div className="grid gap-3 sm:grid-cols-[140px_1fr]">

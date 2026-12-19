@@ -37,19 +37,19 @@ export default function Login() {
 
   return (
     <div className="grid min-h-[100svh] lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-ink p-12 text-paper lg:flex lg:flex-col lg:justify-between">
+      <div className="relative hidden overflow-hidden bg-gradient-to-br from-coral to-brick p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <Logo light />
         <div>
-          <p className="kicker !text-ochre">Welcome back</p>
-          <h1 className="h-display mt-3 text-6xl">The shutter is <span className="text-coral">up.</span></h1>
-          <p className="mt-4 max-w-sm text-paper/65">Log in with the admission number and password the stall issued you.</p>
+          <p className="kicker !text-sun">Welcome back</p>
+          <h1 className="h-display mt-3 text-6xl">The shutter is <span className="text-sun">up.</span></h1>
+          <p className="mt-4 max-w-sm text-white/85">Log in with the admission number and password the stall issued you.</p>
         </div>
         <div className="flex gap-3 text-4xl" aria-hidden>
           {['🍬', '🍫', '🥨', '🍪', '🍮', '🥤'].map((e, i) => (
             <motion.span key={e} animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 2.4, delay: i * 0.25 }}>{e}</motion.span>
           ))}
         </div>
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-coral/25 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-sun/40 blur-3xl" />
       </div>
 
       <div className="flex items-center justify-center px-5 py-10">
@@ -68,7 +68,7 @@ export default function Login() {
           </div>
           {err && <p role="alert" className="mt-4 rounded-xl bg-brick/10 px-3 py-2 text-sm font-bold text-brick">{err}</p>}
           <button className="btn btn-coral mt-6 w-full py-3.5 text-base" disabled={busy}>{busy ? 'Checking…' : 'Enter the store'}</button>
-          <Link to="/" className="mt-5 block text-center text-sm font-bold text-ink/55 hover:text-ink">← Back to the shelves</Link>
+          <Link to="/" className="mt-5 block text-center text-sm font-bold text-ink/55 hover:text-ink">← Back to home</Link>
         </motion.form>
       </div>
     </div>

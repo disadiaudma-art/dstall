@@ -77,7 +77,7 @@ export default function Reports() {
             <div className="card p-4"><div className="font-mono text-xs uppercase tracking-widest text-ink/55">Students</div><div className="font-display text-3xl font-black">{data.students.length}</div></div>
           </div>
           <div className="mb-3 flex gap-1 rounded-full bg-cream p-1 sm:w-fit">
-            {[['students', 'Student totals'], ['bills', 'All bills']].map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`rounded-full px-4 py-1.5 text-sm font-bold ${tab === k ? 'bg-ink text-paper' : ''}`}>{l}</button>)}
+            {[['students', 'Student totals'], ['bills', 'All bills']].map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`rounded-full px-4 py-1.5 text-sm font-bold ${tab === k ? 'bg-coral text-white' : ''}`}>{l}</button>)}
           </div>
           {tab === 'students' ? (
             <div className="card overflow-x-auto">

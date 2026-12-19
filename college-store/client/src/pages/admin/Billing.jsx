@@ -31,10 +31,10 @@ export default function Billing() {
             role="tab"
             aria-selected={mode === m.id}
             onClick={() => pick(m.id)}
-            className={`shrink-0 rounded-2xl border px-4 py-2.5 text-left transition ${mode === m.id ? 'border-ink bg-ink text-paper' : 'border-ink/15 bg-white hover:border-ink/40'}`}
+            className={`shrink-0 rounded-2xl border px-4 py-2.5 text-left transition ${mode === m.id ? 'border-coral bg-coral text-white' : 'border-ink/15 bg-white hover:border-ink/40'}`}
           >
             <div className="text-sm font-bold">{m.label}</div>
-            <div className={`text-[11px] ${mode === m.id ? 'text-paper/65' : 'text-ink/50'}`}>{m.hint}</div>
+            <div className={`text-[11px] ${mode === m.id ? 'text-white/80' : 'text-ink/50'}`}>{m.hint}</div>
           </button>
         ))}
       </div>
@@ -169,7 +169,7 @@ function CounterBill() {
                         <div className="truncate text-sm font-bold">{p.name}</div>
                         <div className="flex items-center gap-2"><Money value={p.price} className="font-mono text-sm text-pine" /><StockBadge product={p} /></div>
                       </div>
-                      <div className="flex items-center gap-1 rounded-full bg-ink px-1 text-paper">
+                      <div className="flex items-center gap-1 rounded-full bg-coral px-1 text-paper">
                         <button className="h-8 w-8 rounded-full hover:bg-white/15 disabled:opacity-30" disabled={!qty} onClick={() => change(p, -1)} aria-label={`Remove one ${p.name}`}>−</button>
                         <span className="w-5 text-center font-mono text-sm">{qty}</span>
                         <button className="h-8 w-8 rounded-full hover:bg-white/15 disabled:opacity-30" disabled={out || qty >= p.stock} onClick={() => change(p, 1)} aria-label={`Add one ${p.name}`}>+</button>
