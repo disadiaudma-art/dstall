@@ -5,6 +5,43 @@ import { useUI } from '../../store/ui.js';
 import { Modal } from '../../components/overlays.jsx';
 import { Money, Skeleton } from '../../components/ui.jsx';
 
+function AdminPassword() {
+  const toast = useUI((s) => s.toast);
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const changePassword = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await api.post('/auth/change-password', { current, next });
+      toast('Admin password changed.', 'success');
+      setCurrent('');
+      setNext('');
+    } catch (err) {
+      toast(err.message || 'Could not change password.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={changePassword} className="card space-y-3 p-5">
+      <h3 className="font-display text-xl font-black">Admin password</h3>
+      <div>
+        <label className="label" htmlFor="admin-current-password">Current password</label>
+        <input id="admin-current-password" type="password" className="input" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
+      </div>
+      <div>
+        <label className="label" htmlFor="admin-next-password">New password</label>
+        <input id="admin-next-password" type="password" className="input" value={next} onChange={(e) => setNext(e.target.value)} maxLength={128} autoComplete="new-password" required />
+      </div>
+      <button className="btn btn-coral" disabled={busy}>{busy ? 'Saving…' : 'Change password'}</button>
+    </form>
+  );
+}
+
 function StoreSettings() {
   const { settings, setSettings } = useShop();
   const toast = useUI((s) => s.toast);
@@ -205,6 +242,7 @@ export default function Settings() {
       <p className="mb-5 text-sm text-ink/60">Saved in the database and read by the server on every order, so changes apply instantly with no redeploy.</p>
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <StoreSettings />
+        <AdminPassword />
         <StudentAdmin />
       </div>
     </section>
